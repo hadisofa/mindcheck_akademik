@@ -1,0 +1,4 @@
+Model,Accuracy (%),Macro Precision,Macro Recall,Macro F1-Score
+"MLP (64,32)",79.58,0.7956,0.7959,0.7949
+Random Forest,67.92,0.6929,0.6787,0.6834
+SVC (RBF),76.67,0.7769,0.7662,0.7696

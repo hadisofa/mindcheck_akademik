@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MindCheck Akademik — Deteksi Dini Stres Mahasiswa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary-teal: #00B4A6;
+      --primary-dark: #008E83;
+      --primary-deep: #006D64;
+      --primary-soft: #E6F8F6;
+      --bg-page: #F2F8F8;
+      --bg-card: #FFFFFF;
+      --text-primary: #1E293B;
+      --text-secondary: #64748B;
+      --border-soft: #E2EFEF;
+      --shadow-card: 0 10px 25px -5px rgba(0, 142, 131, 0.08), 0 4px 10px -2px rgba(0, 142, 131, 0.04);
+      --accent-green: #10B981;
+      --accent-amber: #F59E0B;
+      --accent-coral: #FF6B6B;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding-bottom: 88px;
+    }
+
+    /* ================= ONBOARD OVERLAY (PERSIS LAYAR 7 PLONG) ================= */
+    #onboard-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(160deg, #00B4A6 0%, #007F75 100%);
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px 24px;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+      overflow: hidden;
+    }
+    #onboard-overlay::before, #onboard-overlay::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      pointer-events: none;
+    }
+    #onboard-overlay::before { width: 300px; height: 300px; top: -80px; right: -80px; }
+    #onboard-overlay::after { width: 200px; height: 200px; bottom: -60px; left: -60px; }
+    .onboard-blob {
+      position: absolute; border-radius: 50%; background: rgba(255,255,255,0.06);
+      pointer-events: none;
+    }
+    .onboard-blob.b1 { width: 120px; height: 120px; top: 15%; left: 10%; }
+    .onboard-blob.b2 { width: 80px; height: 80px; bottom: 20%; right: 12%; }
+    #onboard-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .onboard-card {
+      max-width: 420px;
+      width: 100%;
+      background: rgba(255,255,255,0.10);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 28px;
+      padding: 40px 28px 32px;
+      box-shadow: 0 24px 60px rgba(0,60,55,0.35), inset 0 1px 0 rgba(255,255,255,0.15);
+      position: relative; z-index: 2;
+    }
+    .onboard-illust {
+      width: 150px;
+      height: 150px;
+      margin: 0 auto 24px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.08) 100%);
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 16px 40px rgba(0,60,55,0.3), inset 0 2px 8px rgba(255,255,255,0.15);
+      position: relative;
+    }
+    .onboard-illust::after {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 1px dashed rgba(255,255,255,0.35);
+      animation: spin 12s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .onboard-card h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+    .onboard-card p {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 32px;
+    }
+    .btn-onboard {
+      width: 100%;
+      padding: 15px 24px;
+      border-radius: 14px;
+      border: none;
+      background: #FFFFFF;
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 60, 55, 0.22);
+      transition: transform 0.2s ease;
+    }
+    .btn-onboard:hover {
+      transform: translateY(-2px);
+    }
+
+    /* ================= HERO HEADER (GAYA PLONG) ================= */
+    .hero-header {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #00B4A6 0%, #008278 100%);
+      color: #FFFFFF;
+      padding: 26px 20px 64px;
+      border-radius: 0 0 32px 32px;
+    }
+    .hero-wave {
+      position: absolute;
+      right: -30px;
+      bottom: -10px;
+      width: 260px;
+      opacity: 0.16;
+      pointer-events: none;
+    }
+    .hero-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Desktop Top Nav */
+    .desktop-nav {
+      display: none;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 5px;
+      border-radius: 14px;
+      backdrop-filter: blur(8px);
+    }
+    .desktop-nav button {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.88);
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .desktop-nav button.active {
+      background: #FFFFFF;
+      color: var(--primary-dark);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .hero-greeting h2 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .hero-greeting p {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.9);
+      max-width: 540px;
+    }
+
+    /* ================= MAIN CONTAINER & OVERLAPPING MENU CARDS ================= */
+    .main-container {
+      max-width: 1060px;
+      width: 100%;
+      margin: -38px auto 0;
+      padding: 0 18px;
+      position: relative;
+      z-index: 5;
+      box-sizing: border-box;
+    }
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+
+    .quick-menu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .menu-card {
+      background: var(--bg-card);
+      border-radius: 18px;
+      padding: 16px 12px;
+      text-align: center;
+      border: 1.5px solid transparent;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .menu-card:hover {
+      transform: translateY(-3px);
+    }
+    .menu-card.active {
+      border-color: var(--primary-teal);
+      background: linear-gradient(180deg, #FFFFFF 0%, #F4FCFB 100%);
+    }
+    .icon-box-duotone {
+      width: 50px;
+      height: 50px;
+      margin: 0 auto 10px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #E0F7F5 0%, #BCECE7 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .menu-card h4 {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .menu-card span {
+      display: none;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* ================= TAB SECTIONS ================= */
+    .tab-section {
+      display: none;
+      animation: fadeInUp 0.35s ease;
+    }
+    .tab-section.active {
+      display: block;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: 20px;
+      padding: 22px;
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-card);
+      margin-bottom: 20px;
+    }
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-subtitle {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    /* Preset Pills */
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .preset-btn {
+      padding: 8px 14px;
+      border-radius: 99px;
+      border: 1px solid #CBE7E4;
+      background: var(--primary-soft);
+      color: var(--primary-deep);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .preset-btn:hover {
+      background: var(--primary-teal);
+      color: #FFFFFF;
+    }
+
+    /* Custom Range Sliders */
+    .slider-item {
+      margin-bottom: 18px;
+    }
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .slider-header label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .slider-badge {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 3px 10px;
+      border-radius: 8px;
+      min-width: 52px;
+      text-align: center;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 99px;
+      background: #E2EFEF;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 3.5px solid var(--primary-teal);
+      box-shadow: 0 3px 8px rgba(0, 142, 131, 0.28);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 15px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #00B4A6 0%, #008E83 100%);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 180, 166, 0.28);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(0, 180, 166, 0.35);
+    }
+
+    /* ================= RESULT CARD & RADIAL GAUGE ================= */
+    .result-placeholder {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-secondary);
+    }
+    .result-header-box {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 18px;
+      border-radius: 16px;
+      margin-bottom: 18px;
+    }
+    .radial-wrap {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      flex-shrink: 0;
+    }
+    .radial-wrap svg {
+      transform: rotate(-90deg);
+      width: 82px;
+      height: 82px;
+    }
+    .radial-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+    }
+    .trigger-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 18px;
+    }
+    .trigger-tag {
+      background: #F1F5F9;
+      color: var(--text-primary);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid #E2E8F0;
+    }
+    .prob-row {
+      margin-bottom: 12px;
+    }
+    .prob-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .prob-track {
+      height: 9px;
+      background: #EDF4F4;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .prob-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.5s ease;
+    }
+    .rekom-list {
+      margin-top: 14px;
+      padding-left: 18px;
+      font-size: 0.85rem;
+      line-height: 1.65;
+      color: var(--text-primary);
+    }
+
+    /* ================= METRICS & TABLES ================= */
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .metric-box {
+      background: var(--primary-soft);
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid #CBE7E4;
+    }
+    .metric-box span {
+      font-size: 0.76rem;
+      color: var(--primary-deep);
+      font-weight: 700;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .metric-box strong {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .table-responsive {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    th {
+      background: var(--primary-soft);
+      color: var(--primary-deep);
+      text-align: left;
+      padding: 11px 12px;
+      font-weight: 700;
+    }
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    /* ================= MOBILE BOTTOM NAV (GLASSMORPHISM) ================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 900;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 8px;
+    }
+    .bottom-nav button {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .bottom-nav button.active {
+      color: var(--primary-teal);
+    }
+
+    /* ================= DESKTOP RESPONSIVE (>= 768px) ================= */
+    @media (min-width: 768px) {
+      body {
+        padding-bottom: 40px;
+      }
+      .bottom-nav {
+        display: none;
+      }
+      .desktop-nav {
+        display: flex;
+      }
+      .hero-header {
+        padding: 28px 32px 72px;
+      }
+      .hero-greeting h2 {
+        font-size: 1.85rem;
+      }
+      .menu-card {
+        display: flex;
+        align-items: center;
+        text-align: left;
+        gap: 14px;
+        padding: 18px 20px;
+      }
+      .icon-box-duotone {
+        margin: 0;
+        flex-shrink: 0;
+      }
+      .menu-card span {
+        display: block;
+      }
+      .desktop-two-col {
+        display: grid;
+        grid-template-columns: 1.12fr 0.88fr;
+        gap: 24px;
+        align-items: start;
+      }
+      .metric-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LAYAR 0: ONBOARD SCREEN (PERSIS PROTOTIPE PLONG) -->
+  <div id="onboard-overlay">
+    <div class="onboard-blob b1"></div>
+    <div class="onboard-blob b2"></div>
+    <div class="onboard-card">
+      <div class="onboard-illust">
+        <svg width="96" height="96" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="6" r="2.5" fill="#FFFFFF"/>
+          <path d="M7 14.5C7 12.2 9.2 10.5 12 10.5C14.8 10.5 17 12.2 17 14.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M5 18.5C7.5 17 10 17 12 18.5C14 17 16.5 17 19 18.5" stroke="#BCECE7" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M12 2V3.5M4.5 6.5L5.8 7.5M19.5 6.5L18.2 7.5" stroke="#BCECE7" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h1>Deteksi Dini Stres Akademikmu</h1>
+      <p>Evaluasi kondisi tekanan kuliah, pola tidur, dan kecemasan secara mandiri menggunakan model jaringan saraf tiruan Multi-Layer Perceptron (MLP).</p>
+      <button class="btn-onboard" onclick="closeOnboard()">MULAI SKRINING SEKARANG</button>
+    </div>
+  </div>
+
+  <!-- HERO HEADER -->
+  <header class="hero-header">
+    <svg class="hero-wave" viewBox="0 0 200 200" fill="none">
+      <circle cx="130" cy="110" r="85" fill="#FFFFFF"/>
+      <circle cx="60" cy="150" r="55" fill="#BCECE7"/>
+    </svg>
+    <div class="hero-inner">
+      <div class="top-bar">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M12 21C16.9706 21 21 16.9706 21 12C21 7.02944 16.9706 3 12 3C7.02944 3 3 7.02944 3 12C3 16.9706 7.02944 21 12 21Z" stroke="#FFFFFF" stroke-width="2.2"/>
+              <path d="M8 12.5L10.8 15.2L16.2 9.5" stroke="#BCECE7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span>MindCheck Akademik</span>
+        </div>
+
+        <nav class="desktop-nav">
+          <button id="dnav-skrining" class="active" onclick="switchTab('skrining')">Skrining Stres</button>
+          <button id="dnav-performa" onclick="switchTab('performa')">Performa Model</button>
+          <button id="dnav-panduan" onclick="switchTab('panduan')">Panduan & Relaksasi</button>
+        </nav>
+      </div>
+
+      <div class="hero-greeting">
+        <h2>Halo, Mahasiswa</h2>
+        <p>Pantau kesehatan mental akademikmu dan kenali faktor pemicu stres sejak dini.</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="main-container">
+
+    <!-- OVERLAPPING 3 MENU CARDS -->
+    <div class="quick-menu-grid">
+      <div id="mcard-skrining" class="menu-card active" onclick="switchTab('skrining')">
+        <div class="icon-box-duotone">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <path d="M3 12H7L10 5L14 19L17 12H21" stroke="#008E83" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h4>Skrining Stres</h4>
+          <span>Kuesioner evaluasi 6 indikator</span>
+        </div>
+      </div>
+
+      <div id="mcard-performa" class="menu-card" onclick="switchTab('performa')">
+        <div class="icon-box-duotone">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <rect x="4" y="11" width="3.5" height="9" rx="1.5" fill="#00B4A6"/>
+            <rect x="10.25" y="6" width="3.5" height="14" rx="1.5" fill="#006D64"/>
+            <rect x="16.5" y="9" width="3.5" height="11" rx="1.5" fill="#00B4A6"/>
+          </svg>
+        </div>
+        <div>
+          <h4>Performa MLP</h4>
+          <span>Akurasi {{ mlp_acc }} & eksperimen</span>
+        </div>
+      </div>
+
+      <div id="mcard-panduan" class="menu-card" onclick="switchTab('panduan')">
+        <div class="icon-box-duotone">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <path d="M12 20.5C12 20.5 4 15.2 4 9.2C4 6.6 6 4.5 8.5 4.5C10.1 4.5 11.4 5.3 12 6.5C12.6 5.3 13.9 4.5 15.5 4.5C18 4.5 20 6.6 20 9.2C20 15.2 12 20.5 12 20.5Z" fill="#00B4A6" fill-opacity="0.25" stroke="#008E83" stroke-width="2"/>
+          </svg>
+        </div>
+        <div>
+          <h4>Panduan & Tips</h4>
+          <span>Relaksasi & catatan etis</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= TAB 1: SKRINING STRES ================= -->
+    <section id="tab-skrining" class="tab-section active">
+      <div class="desktop-two-col">
+        <!-- Kolom Kiri: Kuesioner -->
+        <div class="card">
+          <div class="card-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <rect x="4" y="3" width="16" height="18" rx="3" stroke="#00B4A6" stroke-width="2.2"/>
+              <path d="M8 8H16M8 12H16M8 16H12" stroke="#008E83" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            Evaluasi Kondisi 2 Minggu Terakhir
+          </div>
+          <p class="card-subtitle">Gunakan tombol simulasi cepat atau geser indikator sesuai kondisi Anda.</p>
+
+          <div class="preset-group">
+            <button type="button" class="preset-btn" onclick="applyPreset('rendah')">Simulasi Rendah</button>
+            <button type="button" class="preset-btn" onclick="applyPreset('sedang')">Simulasi Sedang</button>
+            <button type="button" class="preset-btn" onclick="applyPreset('tinggi')">Simulasi Tinggi</button>
+          </div>
+
+          <form id="skrining-form" onsubmit="submitSkrining(event)">
+            <div class="slider-item">
+              <div class="slider-header">
+                <label for="beban_tugas">1. Beban Tugas & Tenggat Kuliah (1–5)</label>
+                <span class="slider-badge" id="val_beban_tugas">3</span>
+              </div>
+              <input type="range" id="beban_tugas" min="1" max="5" step="1" value="3" oninput="updateSlider(this)" />
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-header">
+                <label for="tekanan_studi">2. Tekanan Target Nilai / IPK (1–5)</label>
+                <span class="slider-badge" id="val_tekanan_studi">3</span>
+              </div>
+              <input type="range" id="tekanan_studi" min="1" max="5" step="1" value="3" oninput="updateSlider(this)" />
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-header">
+                <label for="dukungan_sosial">3. Dukungan Teman & Keluarga (1–5)</label>
+                <span class="slider-badge" id="val_dukungan_sosial">3</span>
+              </div>
+              <input type="range" id="dukungan_sosial" min="1" max="5" step="1" value="3" oninput="updateSlider(this)" />
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-header">
+                <label for="jam_tidur">4. Rata-rata Durasi Tidur (Jam/Hari)</label>
+                <span class="slider-badge" id="val_jam_tidur">6.5 jam</span>
+              </div>
+              <input type="range" id="jam_tidur" min="3.5" max="9.5" step="0.5" value="6.5" oninput="updateSlider(this, ' jam')" />
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-header">
+                <label for="kualitas_tidur">5. Kualitas Tidur & Kesegaran Bangun (1–5)</label>
+                <span class="slider-badge" id="val_kualitas_tidur">3</span>
+              </div>
+              <input type="range" id="kualitas_tidur" min="1" max="5" step="1" value="3" oninput="updateSlider(this)" />
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-header">
+                <label for="tingkat_cemas">6. Intensitas Cemas & Sulit Fokus (1–5)</label>
+                <span class="slider-badge" id="val_tingkat_cemas">3</span>
+              </div>
+              <input type="range" id="tingkat_cemas" min="1" max="5" step="1" value="3" oninput="updateSlider(this)" />
+            </div>
+
+            <button type="submit" class="btn-submit" id="btn-submit">ANALISIS TINGKAT STRES</button>
+          </form>
+        </div>
+
+        <!-- Kolom Kanan: Kartu Hasil Prediksi -->
+        <div class="card" id="result-card">
+          <div class="card-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="#00B4A6" stroke-width="2.2"/>
+              <path d="M12 7V12L15 14" stroke="#008E83" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+            Hasil Analisis Model MLP
+          </div>
+          <p class="card-subtitle">Distribusi probabilitas Softmax dan faktor dominan.</p>
+
+          <div id="result-placeholder" class="result-placeholder">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" style="margin-bottom: 12px;">
+              <circle cx="12" cy="12" r="9" fill="#E6F8F6" stroke="#00B4A6" stroke-width="1.8"/>
+              <path d="M9 12H15M12 9V15" stroke="#008E83" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <p style="font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">Belum Ada Analisis</p>
+            <p style="font-size: 0.83rem;">Isi kuesioner di samping lalu tekan tombol <strong>Analisis Tingkat Stres</strong> untuk melihat hasil prediksi.</p>
+          </div>
+
+          <div id="result-content" style="display: none;">
+            <div class="result-header-box" id="res-banner">
+              <div class="radial-wrap">
+                <svg viewBox="0 0 82 82">
+                  <circle cx="41" cy="41" r="34" fill="none" stroke="rgba(0,0,0,0.08)" stroke-width="8"/>
+                  <circle id="radial-circle" cx="41" cy="41" r="34" fill="none" stroke="#00B4A6" stroke-width="8" stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6"/>
+                </svg>
+                <div class="radial-text" id="res-confidence">0%</div>
+              </div>
+              <div>
+                <span style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;" id="res-status">Status</span>
+                <h3 style="font-size: 1.35rem; font-weight: 800; margin-top: 2px;" id="res-label">Stres Rendah</h3>
+                <p style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 3px;">Tingkat keyakinan prediksi model</p>
+              </div>
+            </div>
+
+            <p style="font-size: 0.82rem; font-weight: 700;">2 Faktor Pemicu Dominan:</p>
+            <div class="trigger-tags" id="res-triggers"></div>
+
+            <p style="font-size: 0.82rem; font-weight: 700; margin-bottom: 10px;">Probabilitas Kelas (Softmax):</p>
+            <div class="prob-row">
+              <div class="prob-label"><span>Stres Rendah</span><span id="prob-rendah-txt">0%</span></div>
+              <div class="prob-track"><div class="prob-fill" id="prob-rendah-bar" style="width: 0%; background: #10B981;"></div></div>
+            </div>
+            <div class="prob-row">
+              <div class="prob-label"><span>Stres Sedang</span><span id="prob-sedang-txt">0%</span></div>
+              <div class="prob-track"><div class="prob-fill" id="prob-sedang-bar" style="width: 0%; background: #F59E0B;"></div></div>
+            </div>
+            <div class="prob-row">
+              <div class="prob-label"><span>Stres Tinggi</span><span id="prob-tinggi-txt">0%</span></div>
+              <div class="prob-track"><div class="prob-fill" id="prob-tinggi-bar" style="width: 0%; background: #FF6B6B;"></div></div>
+            </div>
+
+            <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-soft);">
+              <p style="font-size: 0.84rem; font-weight: 800;">Rekomendasi Penanganan Awal:</p>
+              <ul class="rekom-list" id="res-rekom"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: PERFORMA MODEL ================= -->
+    <section id="tab-performa" class="tab-section">
+      <div class="metric-grid">
+        <div class="metric-box"><span>Arsitektur Hidden</span><strong>(64, 32)</strong></div>
+        <div class="metric-box"><span>Fungsi Aktivasi</span><strong>ReLU</strong></div>
+        <div class="metric-box"><span>Optimizer</span><strong>Adam (0.001)</strong></div>
+        <div class="metric-box"><span>Akurasi Data Uji</span><strong>{{ mlp_acc }}</strong></div>
+      </div>
+
+      <div class="desktop-two-col">
+        <div class="card">
+          <div class="card-title">Komparasi Performa Klasifikasi</div>
+          <p class="card-subtitle">Evaluasi pada 20% data uji terstratifikasi (random_state=42).</p>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Accuracy (%)</th>
+                  <th>Precision</th>
+                  <th>Recall</th>
+                  <th>F1-Score</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in eval_data %}
+                <tr>
+                  <td><strong>{{ row['Model'] }}</strong></td>
+                  <td>{{ row['Accuracy (%)'] }}%</td>
+                  <td>{{ row['Macro Precision'] }}</td>
+                  <td>{{ row['Macro Recall'] }}</td>
+                  <td>{{ row['Macro F1-Score'] }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5">Jalankan <code>python train_model.py</code> untuk memuat tabel evaluasi.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Confusion Matrix MLP</div>
+          <p class="card-subtitle">Distribusi prediksi benar vs salah pada 3 kelas stres.</p>
+          <img src="/static/confusion_matrix.png" alt="Confusion Matrix MLP" style="width: 100%; border-radius: 12px; border: 1px solid var(--border-soft);" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: PANDUAN & RELAKSASI ================= -->
+    <section id="tab-panduan" class="tab-section">
+      <div class="card">
+        <div class="card-title">Panduan Latihan Relaksasi Cepat</div>
+        <p class="card-subtitle">Langkah praktis menurunkan ketegangan akademik dalam 5 menit.</p>
+
+        <div style="display: grid; gap: 14px; margin-bottom: 20px;">
+          <div style="display: flex; gap: 14px; align-items: flex-start; padding: 14px; background: var(--primary-soft); border-radius: 14px;">
+            <div class="icon-box-duotone" style="margin: 0; flex-shrink: 0; background: #FFFFFF;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M4 12C6.5 9 9.5 9 12 12C14.5 15 17.5 15 20 12" stroke="#00B4A6" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M4 16.5C6.5 13.5 9.5 13.5 12 16.5C14.5 19.5 17.5 19.5 20 16.5" stroke="#008E83" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div>
+              <h4 style="font-size: 0.92rem; font-weight: 800; margin-bottom: 3px;">Teknik Pernapasan 4-7-8</h4>
+              <p style="font-size: 0.83rem; color: var(--text-secondary); line-height: 1.5;">Tarik napas lewat hidung selama 4 detik, tahan 7 detik, lalu embuskan perlahan lewat mulut selama 8 detik. Ulangi 4 siklus.</p>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 14px; align-items: flex-start; padding: 14px; background: var(--primary-soft); border-radius: 14px;">
+            <div class="icon-box-duotone" style="margin: 0; flex-shrink: 0; background: #FFFFFF;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M19 14.5A7.5 7.5 0 0 1 9.5 5A7.5 7.5 0 1 0 19 14.5Z" stroke="#008E83" stroke-width="2.2" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div>
+              <h4 style="font-size: 0.92rem; font-weight: 800; margin-bottom: 3px;">Higiene Tidur Mahasiswa</h4>
+              <p style="font-size: 0.83rem; color: var(--text-secondary); line-height: 1.5;">Tetapkan jam bangun yang konsisten setiap pagi dan hindari konsumsi kafein di atas pukul 15.00 WIB.</p>
+            </div>
+          </div>
+        </div>
+
+        <div style="background: #FFFBEB; border-left: 4px solid #F59E0B; padding: 14px 16px; border-radius: 12px;">
+          <h4 style="font-size: 0.86rem; font-weight: 800; color: #92400E; margin-bottom: 4px;">Catatan Etis & Batasan Sistem</h4>
+          <p style="font-size: 0.82rem; color: #78350F; line-height: 1.55;">
+            Aplikasi <strong>MindCheck Akademik</strong> merupakan sistem pendukung skrining awal berbasis kecerdasan buatan dan <strong>bukan merupakan alat diagnosis klinis</strong>. Apabila Anda mengalami tekanan psikologis berat berkepanjangan, segera hubungi layanan konseling kampus atau tenaga profesional psikolog/psikiater.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <button id="bnav-skrining" class="active" onclick="switchTab('skrining')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+        <path d="M3 12H7L10 5L14 19L17 12H21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Skrining</span>
+    </button>
+    <button id="bnav-performa" onclick="switchTab('performa')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+        <path d="M5 19V11M12 19V5M19 19V9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+      <span>Performa</span>
+    </button>
+    <button id="bnav-panduan" onclick="switchTab('panduan')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+        <path d="M12 20.5C12 20.5 4 15.2 4 9.2C4 6.6 6 4.5 8.5 4.5C10.1 4.5 11.4 5.3 12 6.5C12.6 5.3 13.9 4.5 15.5 4.5C18 4.5 20 6.6 20 9.2C20 15.2 12 20.5 12 20.5Z" stroke="currentColor" stroke-width="2.2"/>
+      </svg>
+      <span>Panduan</span>
+    </button>
+  </nav>
+
+  <script>
+    function closeOnboard() {
+      document.getElementById('onboard-overlay').classList.add('hidden');
+    }
+
+    function switchTab(tabName) {
+      ['skrining', 'performa', 'panduan'].forEach(name => {
+        document.getElementById('tab-' + name).classList.toggle('active', name === tabName);
+        document.getElementById('mcard-' + name).classList.toggle('active', name === tabName);
+        document.getElementById('dnav-' + name).classList.toggle('active', name === tabName);
+        document.getElementById('bnav-' + name).classList.toggle('active', name === tabName);
+      });
+    }
+
+    function updateSlider(el, suffix = '') {
+      const badge = document.getElementById('val_' + el.id);
+      if (badge) badge.textContent = el.value + suffix;
+      const pct = ((el.value - el.min) / (el.max - el.min)) * 100;
+      el.style.background = `linear-gradient(90deg, #00B4A6 ${pct}%, #E2EFEF ${pct}%)`;
+    }
+
+    function initAllSliders() {
+      document.querySelectorAll('input[type="range"]').forEach(el => {
+        updateSlider(el, el.id === 'jam_tidur' ? ' jam' : '');
+      });
+    }
+
+    function applyPreset(level) {
+      const presets = {
+        rendah: { beban_tugas: 2, tekanan_studi: 2, dukungan_sosial: 5, jam_tidur: 8.0, kualitas_tidur: 5, tingkat_cemas: 1 },
+        sedang: { beban_tugas: 3, tekanan_studi: 4, dukungan_sosial: 3, jam_tidur: 6.0, kualitas_tidur: 3, tingkat_cemas: 3 },
+        tinggi: { beban_tugas: 5, tekanan_studi: 5, dukungan_sosial: 1, jam_tidur: 4.0, kualitas_tidur: 1, tingkat_cemas: 5 },
+      };
+      const p = presets[level];
+      Object.keys(p).forEach(key => {
+        const el = document.getElementById(key);
+        if (el) el.value = p[key];
+      });
+      initAllSliders();
+    }
+
+    async function submitSkrining(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-submit');
+      btn.textContent = 'MEMPROSES PREDIKSI...';
+      btn.disabled = true;
+
+      const payload = {
+        beban_tugas: document.getElementById('beban_tugas').value,
+        tekanan_studi: document.getElementById('tekanan_studi').value,
+        dukungan_sosial: document.getElementById('dukungan_sosial').value,
+        jam_tidur: document.getElementById('jam_tidur').value,
+        kualitas_tidur: document.getElementById('kualitas_tidur').value,
+        tingkat_cemas: document.getElementById('tingkat_cemas').value,
+      };
+
+      try {
+        const res = await fetch('/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (data.error) {
+          alert(data.error);
+          return;
+        }
+
+        document.getElementById('result-placeholder').style.display = 'none';
+        document.getElementById('result-content').style.display = 'block';
+
+        const banner = document.getElementById('res-banner');
+        banner.style.background = data.bg_soft;
+        banner.style.borderLeft = `5px solid ${data.warna}`;
+
+        document.getElementById('res-status').style.color = data.warna;
+        document.getElementById('res-status').textContent = data.status;
+        document.getElementById('res-label').textContent = data.label;
+        document.getElementById('res-confidence').textContent = data.keyakinan + '%';
+
+        // Animasi Circular Progress Ring
+        const circle = document.getElementById('radial-circle');
+        const circumference = 213.6;
+        circle.style.stroke = data.warna;
+        circle.style.strokeDashoffset = circumference - (data.keyakinan / 100) * circumference;
+
+        // Pemicu Utama
+        const trigWrap = document.getElementById('res-triggers');
+        trigWrap.innerHTML = data.pemicu.map(t => `<span class="trigger-tag">${t}</span>`).join('');
+
+        // Bar Probabilitas Softmax
+        document.getElementById('prob-rendah-txt').textContent = data.probabilitas.rendah + '%';
+        document.getElementById('prob-rendah-bar').style.width = data.probabilitas.rendah + '%';
+        document.getElementById('prob-sedang-txt').textContent = data.probabilitas.sedang + '%';
+        document.getElementById('prob-sedang-bar').style.width = data.probabilitas.sedang + '%';
+        document.getElementById('prob-tinggi-txt').textContent = data.probabilitas.tinggi + '%';
+        document.getElementById('prob-tinggi-bar').style.width = data.probabilitas.tinggi + '%';
+
+        // Rekomendasi
+        document.getElementById('res-rekom').innerHTML = data.rekomendasi.map(r => `<li>${r}</li>`).join('');
+      } finally {
+        btn.textContent = 'ANALISIS TINGKAT STRES';
+        btn.disabled = false;
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initAllSliders);
+  </script>
+</body>
+</html>

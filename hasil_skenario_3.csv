@@ -1,0 +1,5 @@
+learning_rate_init,alpha,Jumlah Iterasi Konvergen,Train Accuracy (%),Test Accuracy (%),Selisih Gap (%)
+0.01,0.0001,177,97.08,69.58,27.5
+0.001,0.0001,500,94.79,76.67,18.12
+0.001,0.01,500,95.1,78.33,16.77
+0.0005,0.001,500,89.38,78.33,11.04
